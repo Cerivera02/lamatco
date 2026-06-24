@@ -1,0 +1,39 @@
+---
+description: Contexto general y convenciones del proyecto Lamatco
+alwaysApply: true
+---
+
+# Lamatco — Reglas generales
+
+## Idioma
+- Responder siempre en **español**.
+
+## Alcance
+- Cambios mínimos y enfocados; no refactorizar ni añadir módulos no pedidos.
+- No dockerizar salvo que el usuario lo pida explícitamente.
+- No crear commits, PRs ni archivos `.md` de documentación salvo que se pidan.
+
+## Arquitectura
+- Monorepo: `backend/` (Express + TS + PostgreSQL) y `frontend/` (React + Vite + TS + Tailwind).
+- Cada funcionalidad nueva = **módulo independiente** fácil de extender (reportes, proyectos, etc.).
+
+## Roles del sistema
+- `administrador` — acceso total, gestión de usuarios y clientes.
+- `tecnico` — llena y gestiona reportes.
+- `cliente` — consulta lo asignado; tiene usuario propio vinculado a registro de cliente.
+
+## Validación
+- El **backend siempre valida** con Zod; el `required` del frontend es UX, no seguridad.
+- Errores de API → mensajes claros en español.
+
+## Soft delete
+- No hay borrado físico de datos: todo eliminado va por **soft delete** con columna `is_deleted` (fecha).
+- Si `is_deleted` tiene valor, el registro no se muestra en consultas normales.
+
+## UI admin (listados)
+- Las páginas con tablas (clientes, proyectos, etc.) usan layout a **pantalla completa** en el panel de contenido: ancho y alto al 100%, con `ListPageLayout` + `DataTable`.
+
+## Entorno
+- Backend: `.env` con credenciales PostgreSQL y `JWT_SECRET` (mín. 16 chars).
+- Frontend: `VITE_API_URL=/api/v1` en desarrollo (proxy Vite).
+- Migraciones: `npm run migrate` en backend tras crear tablas.

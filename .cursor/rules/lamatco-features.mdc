@@ -1,0 +1,46 @@
+---
+description: Patrones de datos y nuevas entidades (Lamatco)
+globs: backend/src/migrations/**,backend/src/modules/**,frontend/src/pages/**,frontend/src/components/**
+alwaysApply: false
+---
+
+# Nuevas entidades (ej. clientes, proyectos)
+
+## Modelo de datos
+- Entidades de negocio con tabla propia + FK cuando aplique.
+- Usuarios del sistema en `users` con enum `user_role`.
+- Cliente = `users` (rol `cliente`) + fila en `clients` vinculada por `user_id`.
+- **Soft delete obligatorio**: columna `is_deleted TIMESTAMPTZ` en cada tabla de entidad. Sin `DELETE` físico. Consultas filtran `is_deleted IS NULL`.
+
+## Flujo al agregar módulo
+1. Migración SQL (`002_...sql`).
+2. Módulo backend completo (CRUD mínimo necesario).
+3. Tipos + servicio en frontend.
+4. Página + ruta protegida por rol.
+5. Entrada en `navigation.ts` si aplica al menú.
+
+## Proyectos
+- Un cliente puede tener **varios proyectos**; cada proyecto pertenece a **un solo cliente** (`projects.client_id` FK, sin UNIQUE).
+- No mezclar datos de proyecto en la tabla de clientes.
+
+## UI de listados
+- **Layout**: `ListPageLayout` + `ListPageState` (`src/components/layout/ListPageLayout.tsx`).
+- **Tabla**: `DataTable` + `DataTablePagination` (`@tanstack/react-table`); paginación **server-side**.
+- **Tamaño**: la tabla ocupa **100% ancho y 100% alto** del área de contenido; scroll interno en el cuerpo de la tabla; paginador fijo abajo.
+- **API**: query `page` y `limit`; respuesta `{ items, pagination }`.
+- **Estados**: carga inicial, vacío y error dentro de `ListPageState` (centrados); errores de API también vía toast + reintentar.
+- **Columnas**: definir con `useMemo<ColumnDef<T>[]>`; celdas con `StatusBadge` y utilidades (`formatDate`).
+- **Alta/edición**: **Modal** reutilizable, no páginas sueltas salvo formulario muy grande.
+- **Selects en formularios**: `SelectField` (react-select), nunca `<select>` nativo.
+- **Prohibido** en listados: `<table>` HTML inline en la página, `max-w-*` en el main, tablas sin paginación server-side.
+
+### Checklist nueva página de listado
+1. Backend: `countAll()` + `findAll(limit, offset)` + endpoint paginado.
+2. Frontend: tipos `PaginatedResponse`, servicio con `getAll({ page, limit })`.
+3. Página con `ListPageLayout`, columnas TanStack, `DataTable`.
+4. Ruta + entrada en `navigation.ts` si aplica.
+
+## Convenciones de nombres
+- API: plural kebab en rutas (`/clients`, `/projects`).
+- Frontend: rutas en español URL-friendly (`/clientes`).
+- JSON: camelCase en API pública; snake_case solo en DB.

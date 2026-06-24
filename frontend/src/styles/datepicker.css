@@ -1,0 +1,211 @@
+.lamatco-datepicker-popper {
+  z-index: 100 !important;
+}
+
+.lamatco-datepicker-field .react-datepicker-wrapper {
+  display: block;
+  width: 100%;
+}
+
+.lamatco-datepicker-field .react-datepicker__input-container {
+  display: block;
+  width: 100%;
+}
+
+.lamatco-datepicker {
+  font-family: inherit;
+  border: 1px solid var(--brand-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card-lg);
+  overflow: hidden;
+}
+
+.lamatco-datepicker .react-datepicker__header {
+  background: var(--brand-bg);
+  border-bottom: 1px solid var(--brand-border);
+  padding: 0;
+}
+
+.lamatco-datepicker .react-datepicker__header--custom {
+  padding: 0;
+}
+
+.lamatco-datepicker__custom-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.625rem 0.5rem;
+}
+
+.lamatco-datepicker__header-selects {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.lamatco-datepicker__nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lamatco-datepicker__nav-btn:hover:not(:disabled) {
+  background-color: rgb(255 255 255 / 70%);
+}
+
+.lamatco-datepicker__nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.lamatco-datepicker__nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+}
+
+.lamatco-datepicker__nav-icon::before {
+  content: "";
+  display: block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-color: var(--brand-text-muted);
+  border-style: solid;
+  border-width: 2px 2px 0 0;
+}
+
+.lamatco-datepicker__nav-icon--prev::before {
+  transform: rotate(-135deg);
+}
+
+.lamatco-datepicker__nav-icon--next::before {
+  transform: rotate(45deg);
+}
+
+.lamatco-datepicker__month-select-wrap {
+  flex: 1;
+  min-width: 0;
+  max-width: 9.5rem;
+}
+
+.lamatco-datepicker__year-select-wrap {
+  width: 5.5rem;
+  flex-shrink: 0;
+}
+
+.lamatco-datepicker__month-select-wrap .lamatco-select__control,
+.lamatco-datepicker__year-select-wrap .lamatco-select__control {
+  font-weight: 600;
+}
+
+.lamatco-datepicker__month-select-wrap .lamatco-select__menu,
+.lamatco-datepicker__year-select-wrap .lamatco-select__menu {
+  z-index: 2;
+}
+
+.lamatco-datepicker .react-datepicker__current-month,
+.lamatco-datepicker .react-datepicker-time__header,
+.lamatco-datepicker .react-datepicker-year-header,
+.lamatco-datepicker h2.react-datepicker__current-month {
+  margin: 0;
+  padding: 0;
+  line-height: 1.25rem;
+  color: var(--brand-text);
+  font-weight: 600;
+}
+
+.lamatco-datepicker .react-datepicker__day-name {
+  color: var(--brand-text-muted);
+  font-weight: 600;
+}
+
+.lamatco-datepicker .react-datepicker__day--selected,
+.lamatco-datepicker .react-datepicker__day--keyboard-selected,
+.lamatco-datepicker .react-datepicker__time-list-item--selected {
+  background-color: var(--brand-primary) !important;
+  color: #fff !important;
+  font-weight: 600;
+}
+
+.lamatco-datepicker .react-datepicker__day--selected:hover,
+.lamatco-datepicker .react-datepicker__day--keyboard-selected:hover,
+.lamatco-datepicker .react-datepicker__time-list-item--selected:hover {
+  background-color: var(--brand-primary-dark) !important;
+  color: #fff !important;
+}
+
+.lamatco-datepicker .react-datepicker__day--outside-month,
+.lamatco-datepicker .react-datepicker__day--disabled {
+  color: var(--brand-text-muted);
+  opacity: 0.4;
+  cursor: default;
+  font-weight: 400;
+  background-color: transparent;
+}
+
+.lamatco-datepicker .react-datepicker__day--outside-month:hover,
+.lamatco-datepicker .react-datepicker__day--disabled:hover {
+  background-color: transparent !important;
+  color: var(--brand-text-muted) !important;
+  cursor: default;
+}
+
+.lamatco-datepicker .react-datepicker__day--outside-month.react-datepicker__day--today,
+.lamatco-datepicker .react-datepicker__day--disabled.react-datepicker__day--today {
+  background-color: transparent;
+  color: var(--brand-text-muted);
+  font-weight: 400;
+}
+
+.lamatco-datepicker .react-datepicker__day--today {
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  background-color: var(--brand-primary-light);
+}
+
+.lamatco-datepicker .react-datepicker__day--today.react-datepicker__day--selected,
+.lamatco-datepicker .react-datepicker__day--today.react-datepicker__day--keyboard-selected {
+  background-color: var(--brand-primary) !important;
+  color: #fff !important;
+}
+
+.lamatco-datepicker .react-datepicker__day:not(.react-datepicker__day--disabled):not(.react-datepicker__day--outside-month):hover,
+.lamatco-datepicker .react-datepicker__time-list-item:hover {
+  background-color: var(--brand-primary-light);
+  color: var(--brand-primary-dark);
+}
+
+.lamatco-datepicker .react-datepicker__day--selected:hover,
+.lamatco-datepicker .react-datepicker__day--keyboard-selected:hover {
+  color: #fff !important;
+}
+
+.lamatco-datepicker .react-datepicker__triangle {
+  display: none;
+}
+
+.lamatco-datepicker .react-datepicker__time-container {
+  border-left: 1px solid var(--brand-border);
+}
+
+.lamatco-datepicker .react-datepicker__time-list-item {
+  font-size: 0.875rem;
+}
+
+.lamatco-datepicker .react-datepicker__close-icon::after {
+  background-color: var(--brand-text-muted);
+}

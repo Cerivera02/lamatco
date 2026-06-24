@@ -1,0 +1,74 @@
+---
+description: Convenciones del frontend React (Lamatco)
+globs: frontend/**/*
+alwaysApply: false
+---
+
+# Frontend Lamatco
+
+## Stack
+- React 19 + Vite + TypeScript + Tailwind v4 (`@tailwindcss/vite`).
+- Router: React Router con `ProtectedRoute`, `GuestRoute`, `RoleRoute`.
+
+## Colores (fuente única)
+Definir en `src/styles/theme.css`:
+- `:root` → `--brand-primary`, `--brand-secondary`, etc.
+- `@theme` → utilidades Tailwind (`bg-primary`, `text-secondary`, …).
+- No hardcodear colores en componentes; usar tokens del tema.
+
+## Componentes UI reutilizables (`src/components/ui/`)
+- **Modal** — header y footer fijos, body con scroll. Tamaños: `sm | md | lg | xl | 2xl | full`.
+- **ModalFooter** + **ModalFooterButton** — acciones; submit con `form="id-form"`.
+- **FormLabel** — etiquetas; `required` muestra asterisco rojo (`text-danger`).
+- **SelectField** — wraps **react-select** con estilos del tema (`selectStyles.ts`). Usar siempre en lugar de `<select>` nativo en formularios.
+- **DataTable** + **DataTablePagination** — tablas con `@tanstack/react-table` y paginación server-side.
+- **StatusBadge** — etiquetas de estado (activo/inactivo).
+- **AppToaster** — Sonner montado en `main.tsx`.
+
+## Layout de listados (`src/components/layout/`)
+- **ListPageLayout** — obligatorio en páginas con tabla (clientes, proyectos, futuros listados).
+- **ListPageState** — estados de carga, vacío y error centrados en el área de la tabla.
+- La tabla debe ocupar **100% del ancho y alto** disponibles en el área de contenido (junto al sidebar).
+
+### Estructura obligatoria
+```tsx
+<ListPageLayout toolbar={/* título + botón acción, shrink-0 */}>
+  {loading/vacío/error ? <ListPageState>...</ListPageState> : (
+    <DataTable ... />
+  )}
+</ListPageLayout>
+```
+
+### Cadena de altura (no romper)
+- `.app-layout` → `height: 100dvh` (en `sidebar.css`).
+- `.app-shell` → `height: 100%`, columna flex.
+- `AppLayout` → `<main className="flex min-h-0 flex-1 flex-col ...">` sin `max-w-*`.
+- `ListPageLayout` → `flex min-h-0 flex-1 flex-col`; card de tabla con `flex-1 min-h-0`.
+- `DataTable` → columna flex: cuerpo `flex-1 overflow-auto` (scroll interno), paginador `shrink-0` abajo.
+- Encabezado de tabla: `sticky top-0` dentro del área con scroll.
+
+### Ancho
+- No usar `max-w-6xl` ni límites similares en el `main` del layout admin.
+- Tabla y card: `w-full`; no fijar `minWidth` en píxeles salvo necesidad extrema en móvil.
+
+## Feedback al usuario
+- Errores: `toastError(error)` desde `@/shared/utils/toast`.
+- Éxito: `toastSuccess('...')`.
+- No usar banners inline rojos para errores de API.
+- Mensajes de error: `getErrorMessage()` en `@/shared/utils/errors`.
+
+## Layout
+- Sidebar **mobile-first**: overlay en móvil, fijo en desktop, colapsable.
+- Navegación en `src/config/navigation.ts` con filtro por rol (`roles?: UserRole[]`).
+- Contenido admin: ancho y alto completos del panel principal; ver sección **Layout de listados**.
+
+## Servicios API
+- HTTP autenticado: `apiRequest()` en `src/services/http.ts`.
+- Un servicio por módulo (ej. `clients.service.ts`).
+- Listados paginados: `getAll({ page, limit })` → `PaginatedResponse<T>` con `buildPaginationQuery()`.
+
+## Formularios
+- Campos obligatorios: `<FormLabel required>` + `required` en input.
+- **Selects**: usar `<SelectField>` (react-select), no `<select>` HTML. En modales: `menuPortal={true}` (default).
+- Opciones tipadas: `SelectOption<T>[]` con `{ value, label }`.
+- Validación final siempre en backend; frontend solo mejora UX.

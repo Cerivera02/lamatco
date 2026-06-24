@@ -1,0 +1,64 @@
+---
+description: Convenciones del backend Express (Lamatco)
+globs: backend/**/*
+alwaysApply: false
+---
+
+# Backend Lamatco
+
+## Estructura por módulo
+Cada módulo en `src/modules/<nombre>/`:
+- `<nombre>.routes.ts` — rutas + middleware auth/roles
+- `<nombre>.controller.ts` — HTTP delgado
+- `<nombre>.service.ts` — lógica de negocio
+- `<nombre>.repository.ts` — queries PostgreSQL
+- `<nombre>.validation.ts` — esquemas Zod
+- `<nombre>.types.ts` — tipos + mappers (ej. `toPublicX`)
+
+Registrar rutas en `src/routes/index.ts` bajo `/api/v1`.
+
+## Auth y permisos
+```typescript
+router.use(authenticate);
+router.use(authorize(UserRole.ADMINISTRADOR)); // según módulo
+```
+
+## Migraciones SQL
+- Archivos en `src/migrations/` con formato `00N_descripcion.sql`.
+- Crear: `npm run migrate:create -- nombre_tabla`
+- Aplicar: `npm run migrate`
+- Nunca editar migraciones ya aplicadas; crear una nueva.
+
+## Soft delete (obligatorio)
+- **Prohibido** usar `DELETE` en SQL o endpoints HTTP; no hay borrado físico de registros de negocio.
+- Todas las tablas de entidades llevan columna `is_deleted TIMESTAMPTZ` (nullable).
+  - `NULL` → registro **visible** en consultas normales.
+  - Con **fecha** → registro eliminado lógicamente; **no debe aparecer** en listados ni búsquedas habituales.
+- Eliminar = `UPDATE ... SET is_deleted = NOW() WHERE ... AND is_deleted IS NULL`.
+- Todas las consultas de lectura/actualización deben filtrar `is_deleted IS NULL` (usar constantes en `shared/constants/soft-delete.ts`).
+- Métodos de repositorio: `softDelete(id)` en lugar de `delete(id)`.
+- `is_active` sigue siendo para desactivar temporalmente; `is_deleted` es eliminación lógica permanente.
+
+## Transacciones
+Operaciones que crean usuario + entidad (ej. cliente) → `BEGIN/COMMIT/ROLLBACK` con `pool.connect()`.
+
+## Respuestas API
+```json
+{ "success": true, "data": {}, "message": "..." }
+{ "success": false, "message": "...", "errors": { "campo": ["..."] } }
+```
+
+## Paginación
+- Query: `page` (desde 1) y `limit` (máx. 100, default 10).
+- Validar con `paginationQuerySchema` en rutas GET de listados (`validate(..., 'query')`).
+- Controller: leer `req.validatedQuery` (Express 5: `req.query` es solo lectura).
+- Respuesta de listados: `{ items: T[], pagination: { page, limit, total, totalPages } }`.
+- Repositorios: `findAll(limit, offset)` + `countAll()` en paralelo; offset = `(page - 1) * limit`.
+- Utilidades: `shared/types/pagination.ts` y `shared/validation/pagination.ts`.
+
+## Validación HTTP (Express 5)
+- Middleware `validate(schema, part)`: no reasignar `req.query` ni `req.params`.
+- Tras validar: `req.validatedQuery` / `req.validatedParams`; `req.body` sí se puede sobrescribir.
+
+## Errores
+Usar `AppError` y subclases (`NotFoundError`, `ConflictError`, etc.) del shared.
